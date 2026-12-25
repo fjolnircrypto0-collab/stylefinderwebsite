@@ -109,6 +109,18 @@ const STEPS = [
   { n: '3', title: 'Shop it', body: 'Each piece comes back with where to buy it, new and second hand, from the exact one to the cheapest look-alike.', img: '/site/step-shop.jpg' },
 ];
 
+// Everything in the app, each on its own screen (from the app's welcome video).
+const INSIDE = [
+  { img: 'scan', title: 'Scan any outfit', body: 'Snap a photo or upload a screenshot and pick the pieces you want.' },
+  { img: 'results', title: 'Every piece found', body: 'Each item comes back with where to buy it.' },
+  { img: 'save', title: 'Same piece, for less', body: 'The exact match next to cheaper and second-hand ones.' },
+  { img: 'feed', title: 'A feed you can shop', body: 'See a fit you like? Tap Find this fit.' },
+  { img: 'occasion', title: 'Outfits for any occasion', body: 'Search date night, old money, winter and more.' },
+  { img: 'share', title: 'Share and inspire', body: 'Post your fits and let friends shop them.' },
+  { img: 'fitcheck', title: 'Daily fit checks', body: 'An outfit of the day with your friends, with reactions.' },
+  { img: 'profile', title: 'Your profile', body: 'Your fits, your followers and badges to earn.' },
+];
+
 const FAQ = [
   { q: 'How does StyleFinder work?', a: 'Take a photo or upload a screenshot of any outfit. StyleFinder finds every piece in the picture and shows you where to buy each one, across shops and resale sites, at different prices.' },
   { q: 'Is it free?', a: 'StyleFinder is free to download and free to try. Premium is a subscription; the plans, the free trial and the price in your country are shown in the app and on the App Store before you pay anything.' },
@@ -181,16 +193,18 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* What's inside: the app as it looks on the App Store. */}
+      {/* What's inside: every part of the app, on its own screens. */}
       <section className="px-5 md:px-6 py-14 md:py-24 bg-white">
-        <div className="max-w-5xl mx-auto text-center">
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight">What&apos;s inside StyleFinder?</h2>
-          <p className="text-[#1A1A1A]/55 text-base md:text-lg mt-3 max-w-xl mx-auto">A scanner for any outfit, a feed of fits to shop, and a closet for everything you find.</p>
-          <div className="grid grid-cols-3 gap-3 md:gap-8 mt-12 max-w-3xl mx-auto">
-            {[1, 2, 3].map((n) => (
-              <a key={n} href={APP_STORE_URL}>
-                <img src={`/appstore/shot-${n}.jpg`} alt={`StyleFinder, screenshot ${n}`} loading="lazy" className="w-full rounded-[14px] md:rounded-[26px]" style={{ boxShadow: '0 14px 36px rgba(30,60,110,0.16)' }} />
-              </a>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">What&apos;s inside StyleFinder?</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg mt-3 max-w-xl mx-auto text-center">A scanner for any outfit, a feed of fits to shop, and your friends&apos; fits every day.</p>
+          <div className="flex md:grid md:grid-cols-4 gap-5 md:gap-x-8 md:gap-y-14 mt-9 md:mt-14 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {INSIDE.map((x) => (
+              <div key={x.img} className="shrink-0 w-[58%] sm:w-[36%] md:w-auto snap-center flex flex-col items-center text-center">
+                <Phone src={`/site/in-${x.img}.jpg`} alt={`${x.title}: StyleFinder`} className="w-full md:w-[84%]" />
+                <h3 className="text-xl font-black tracking-tight mt-5">{x.title}</h3>
+                <p className="text-[#1A1A1A]/55 text-sm leading-relaxed mt-1.5 max-w-[15rem]">{x.body}</p>
+              </div>
             ))}
           </div>
         </div>

@@ -54,19 +54,21 @@ function Stars({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
+// The two proof cards, side by side: the rating with faces, and the live count.
 function Proof({ rating, className = '' }: { rating: string; className?: string }) {
   return (
-    <a href="#reviews" className={`items-center gap-3.5 bg-white rounded-[22px] pl-3 pr-5 py-2.5 ${className}`} style={{ boxShadow: '0 10px 28px rgba(30,60,110,0.16)' }}>
-      <span className="flex -space-x-3 shrink-0">
-        {['w1', '1', 'w2', '4'].map((n) => (
-          <img key={n} src={`/site/face-${n}.jpg`} alt="" className="w-11 h-11 rounded-full object-cover border-[2.5px] border-white shrink-0" style={{ boxShadow: '0 3px 8px rgba(30,60,110,0.18)' }} />
-        ))}
-      </span>
-      <span className="flex flex-col items-start gap-1.5 whitespace-nowrap">
-        <span className="text-[17px] font-black leading-none tracking-tight text-[#1A1A1A]">#1 Fashion App</span>
-        <span className="flex items-center gap-1.5"><Stars className="w-[15px] h-[15px]" /><span className="text-sm font-bold leading-none text-[#1A1A1A]/70">{rating}</span></span>
-      </span>
-    </a>
+    <div className={`relative z-10 grid grid-cols-2 gap-2.5 w-full max-w-[380px] ${className}`}>
+      <a href="#reviews" className="bg-white rounded-[22px] px-3 py-3 flex flex-col items-center justify-center text-center gap-1.5" style={{ boxShadow: '0 10px 28px rgba(30,60,110,0.16)' }}>
+        <span className="flex -space-x-2.5">
+          {['w1', '1', 'w2', '4'].map((n) => (
+            <img key={n} src={`/site/face-${n}.jpg`} alt="" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
+          ))}
+        </span>
+        <span className="text-[16px] leading-none font-black tracking-tight whitespace-nowrap">#1 Fashion App</span>
+        <span className="flex items-center gap-1.5"><Stars className="w-[13px] h-[13px]" /><span className="text-[12.5px] font-bold leading-none text-[#1A1A1A]/70">{rating}</span></span>
+      </a>
+      <LiveCount />
+    </div>
   );
 }
 
@@ -129,9 +131,8 @@ export default async function Home() {
       {/* Navbar: logo left, the page's parts, the download button. */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#D9E9FF]/75 border-b border-white/60">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-6 py-3.5">
-          <a href="/" className="flex items-center gap-2.5 text-xl font-black tracking-tight">
-            <img src="/appstore/icon.png" alt="" className="w-8 h-8 rounded-[22%]" />
-            StyleFinder
+          <a href="/" aria-label="StyleFinder">
+            <img src="/site/logo-wordmark.png" alt="StyleFinder" className="h-8 md:h-9 w-auto" />
           </a>
           <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-[#1A1A1A]/70">
             <a href="#save" className="hover:text-[#1A1A1A] transition">Save money</a>
@@ -147,11 +148,11 @@ export default async function Home() {
 
       {/* Hero: on a phone the video comes first; on a wide screen the words sit left and the phone right. */}
       <section className="px-6 pt-24 md:pt-36 pb-16 md:pb-24 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 50%, #EEF5FF 100%)' }}>
-        {store ? <div className="md:hidden relative z-10 flex justify-center mb-4"><Proof rating={store.rating} className="inline-flex" /></div> : null}
+        {store ? <div className="md:hidden flex justify-center mb-6"><Proof rating={store.rating} /></div> : null}
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-6 items-center">
-          <div className="md:order-2"><LiveCount /><WelcomeVideo /></div>
+          <div className="md:order-2"><WelcomeVideo /></div>
           <div className="text-center md:text-left md:order-1">
-            {store ? <Proof rating={store.rating} className="hidden md:inline-flex mb-6" /> : null}
+            {store ? <Proof rating={store.rating} className="hidden md:grid mb-7" /> : null}
             <h1 className="tracking-tight">
               <span className="block text-[2.9rem] md:text-[4.6rem] font-black leading-[1.02]">Meet StyleFinder.</span>
               <span className="block text-[2rem] md:text-[3.1rem] font-bold leading-[1.1] text-[#1A1A1A]/65 mt-2">Find any outfit with just a photo.</span>
@@ -281,9 +282,7 @@ export default async function Home() {
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row items-start justify-between gap-10 mb-10">
             <div>
-              <div className="flex items-center gap-2.5 text-lg font-black tracking-tight mb-1">
-                <img src="/appstore/icon.png" alt="" className="w-7 h-7 rounded-[22%]" /> StyleFinder
-              </div>
+              <img src="/site/logo-wordmark.png" alt="StyleFinder" className="h-7 w-auto mb-2" />
               <p className="text-[#1A1A1A]/50 text-xs">Same style, different price.</p>
             </div>
             <div className="flex gap-14">

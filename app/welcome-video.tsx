@@ -33,6 +33,14 @@ export function WelcomeVideo() {
     // didn't (some in-app browsers).
     v.muted = true;
     v.play().catch(() => {});
+    // A phone that won't start a video by itself (iPhone in Low Power Mode, some in-app browsers) starts it at
+    // the first touch anywhere on the page, since the video itself can't be tapped.
+    const kick = () => { if (v.paused) v.play().catch(() => {}); };
+    const KICKS = ['touchend', 'click', 'pointerup', 'keydown'] as const;
+    KICKS.forEach((k) => document.addEventListener(k, kick, { passive: true }));
+    const onShow = () => { if (!document.hidden) kick(); };
+    document.addEventListener('visibilitychange', onShow);
+    v.addEventListener('canplay', kick);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     // The moments are felt too (a short buzz), but only while the video is on screen: scrolled past, nothing.
@@ -84,7 +92,12 @@ export function WelcomeVideo() {
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); watch.disconnect(); };
+    return () => {
+      cancelAnimationFrame(frame); timers.forEach(clearTimeout); watch.disconnect();
+      KICKS.forEach((k) => document.removeEventListener(k, kick));
+      document.removeEventListener('visibilitychange', onShow);
+      v.removeEventListener('canplay', kick);
+    };
   }, []);
 
   return (

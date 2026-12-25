@@ -4,16 +4,17 @@
 // and flashes to: StyleFinder app, src/data/welcome-video-haptics.ts; re-make it when the video is re-recorded).
 import { useEffect, useRef } from 'react';
 
+// (Times are for the shortened cut on the website: the still moments between scenes are trimmed.)
 const BEATS: [number, string][] = [
   [0.89, 'medium'], [1.75, 'selection'], [2.1, 'scan'], [3.07, 'selection'], [3.15, 'selection'], [3.23, 'selection'],
   [3.32, 'selection'], [3.42, 'selection'], [3.5, 'selection'], [3.68, 'medium'], [4.63, 'light'], [4.7, 'light'],
   [4.77, 'light'], [4.83, 'light'], [4.9, 'light'], [4.97, 'medium'], [5.26, 'medium'], [5.81, 'light'],
-  [9.01, 'selection'], [11.2, 'medium'], [13.87, 'medium'], [14.35, 'medium'], [14.83, 'medium'], [15.31, 'heavy'],
-  [15.7, 'success'], [20.24, 'heavy'], [20.74, 'selection'], [21.29, 'selection'], [21.62, 'selection'], [21.96, 'selection'],
-  [22.3, 'selection'], [23.12, 'selection'], [23.77, 'heavy'], [24.72, 'selection'], [25.32, 'selection'], [29.32, 'light'],
-  [29.39, 'light'], [29.45, 'light'], [29.52, 'light'], [29.59, 'light'], [29.66, 'light'], [29.73, 'light'],
-  [29.8, 'light'], [29.86, 'light'], [29.93, 'light'], [30.09, 'medium'], [30.77, 'medium'], [31.59, 'light'],
-  [32.27, 'heavy'], [32.57, 'success'],
+  [9.01, 'selection'], [10.4, 'medium'], [12.82, 'medium'], [13.3, 'medium'], [13.78, 'medium'], [14.26, 'heavy'],
+  [14.65, 'success'], [18.09, 'heavy'], [18.59, 'selection'], [19.14, 'selection'], [19.47, 'selection'], [19.81, 'selection'],
+  [20.15, 'selection'], [20.97, 'selection'], [21.62, 'heavy'], [22.57, 'selection'], [22.95, 'selection'], [25.32, 'light'],
+  [25.39, 'light'], [25.45, 'light'], [25.52, 'light'], [25.59, 'light'], [25.66, 'light'], [25.73, 'light'],
+  [25.8, 'light'], [25.86, 'light'], [25.93, 'light'], [26.09, 'medium'], [26.77, 'medium'], [27.59, 'light'],
+  [28.1, 'heavy'], [28.32, 'success'],
 ];
 // How big the flash is for each kind of moment (the app's own numbers).
 const BEAT_OF: Record<string, number> = { success: 1, heavy: 1, rigid: 0.9, medium: 0.65, light: 0.4, soft: 0.26, selection: 0.18 };
@@ -23,6 +24,7 @@ export function WelcomeVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const glow = useRef<HTMLDivElement>(null);
   const tap = useRef<HTMLLabelElement>(null);
+  const phone = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const v = video.current, g = glow.current;
@@ -52,6 +54,11 @@ export function WelcomeVideo() {
       // A flash that's still fresh isn't restarted by a smaller one (a burst reads as separate flashes).
       if (now - last.at < 260 && strength <= last.strength) return;
       last = { at: now, strength };
+      // The phone itself gives a small pulse with the moment (bigger for the big ones).
+      phone.current?.animate(
+        [{ transform: 'scale(1)' }, { transform: `scale(${1 + 0.035 * strength})`, offset: 0.3 }, { transform: 'scale(1)' }],
+        { duration: 180 + 220 * strength, easing: 'ease-out' },
+      );
       const out = 200 + 340 * strength; // the bigger the moment, the longer it lingers
       g.getAnimations().forEach((a) => a.cancel());
       g.animate([
@@ -88,12 +95,12 @@ export function WelcomeVideo() {
           left: '-70%', right: '-70%', top: '-35%', bottom: '-35%', opacity: 0, willChange: 'opacity, transform',
           background: 'radial-gradient(closest-side, #FFFFFF 0%, rgba(77,168,255,0.85) 40%, rgba(124,196,255,0.3) 75%, rgba(124,196,255,0) 100%)',
         }} />
-      <div className="relative rounded-[13%/6.4%] bg-[#1C1C1E] p-[2.6%]" style={{ boxShadow: '0 24px 60px rgba(30,60,110,0.28)' }}>
+      <div ref={phone} className="relative rounded-[13%/6.4%] bg-[#1C1C1E] p-[2.6%]" style={{ boxShadow: '0 24px 60px rgba(30,60,110,0.28)' }}>
         <video
           ref={video}
           className="block w-full rounded-[11.5%/5.6%] bg-white"
           style={{ aspectRatio: '720 / 1476' }}
-          src="/video/welcome.mp4" poster="/video/welcome-poster.jpg"
+          src="/video/welcome-short.mp4" poster="/video/welcome-poster.jpg"
           autoPlay muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback
           controls={false} tabIndex={-1}
           onPause={(e) => { e.currentTarget.play().catch(() => {}); }}

@@ -164,13 +164,13 @@ export default async function Home() {
       </section>
 
       {/* Reviews: real ones, each with one of the app's own results. */}
-      <section id="reviews" className="px-6 py-20 md:py-24 bg-[#EEF5FF] scroll-mt-16">
+      <section id="reviews" className="px-5 md:px-6 py-14 md:py-24 bg-[#EEF5FF] scroll-mt-16">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">People are finding their fits</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">What they say after their first scans.</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
+          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-8 sm:mt-12 -mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-4 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {REVIEWS.map((r) => (
-              <figure key={r.name} className="bg-white rounded-[24px] p-6 flex flex-col items-center text-center" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
+              <figure key={r.name} className="bg-white rounded-[24px] p-6 flex flex-col items-center text-center shrink-0 w-[78%] sm:w-auto snap-center" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
                 <img src={`/site/face-${r.photo}.jpg`} alt="" loading="lazy" className="w-20 h-20 rounded-full object-cover border-[3px] border-white" style={{ boxShadow: '0 6px 16px rgba(30,60,110,0.18)' }} />
                 <figcaption className="text-base font-black mt-3">{r.name}</figcaption>
                 <div className="mt-1"><Stars className="w-4 h-4" /></div>
@@ -182,7 +182,7 @@ export default async function Home() {
       </section>
 
       {/* What's inside: the app as it looks on the App Store. */}
-      <section className="px-6 py-20 md:py-24 bg-white">
+      <section className="px-5 md:px-6 py-14 md:py-24 bg-white">
         <div className="max-w-5xl mx-auto text-center">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight">What&apos;s inside StyleFinder?</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg mt-3 max-w-xl mx-auto">A scanner for any outfit, a feed of fits to shop, and a closet for everything you find.</p>
@@ -197,17 +197,19 @@ export default async function Home() {
       </section>
 
       {/* How it works: the onboarding's three steps. */}
-      <section id="how" className="px-6 py-20 md:py-24 scroll-mt-16" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #D9E9FF 100%)' }}>
+      <section id="how" className="px-5 md:px-6 py-14 md:py-24 scroll-mt-16" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #D9E9FF 100%)' }}>
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">How it works</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">From &ldquo;where is that from?&rdquo; to your cart in three steps.</p>
-          <div className="grid md:grid-cols-3 gap-10 md:gap-8 mt-14">
+          <div className="grid md:grid-cols-3 gap-8 mt-9 md:mt-14">
             {STEPS.map((s) => (
-              <div key={s.n} className="flex flex-col items-center text-center">
-                <Phone src={s.img} alt={`${s.title}: StyleFinder`} className="w-[58%] md:w-[68%]" />
-                <div className="mt-7 w-9 h-9 rounded-full bg-[#1A1A1A] text-white text-sm font-black flex items-center justify-center">{s.n}</div>
+              <div key={s.n} className="flex md:flex-col items-center gap-5 md:gap-0 text-left md:text-center">
+                <Phone src={s.img} alt={`${s.title}: StyleFinder`} className="w-[40%] md:w-[68%] shrink-0" />
+                <div className="md:flex md:flex-col md:items-center">
+                <div className="md:mt-7 w-9 h-9 rounded-full bg-[#1A1A1A] text-white text-sm font-black flex items-center justify-center">{s.n}</div>
                 <h3 className="text-2xl font-black tracking-tight mt-3">{s.title}</h3>
                 <p className="text-[#1A1A1A]/55 text-[15px] leading-relaxed mt-2 max-w-xs">{s.body}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -215,7 +217,7 @@ export default async function Home() {
       </section>
 
       {/* Save money: the onboarding's "Same piece. For less." */}
-      <section id="save" className="px-6 py-20 md:py-28 bg-white scroll-mt-16">
+      <section id="save" className="px-5 md:px-6 py-14 md:py-28 bg-white scroll-mt-16">
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
           <div className="text-center md:text-left">
             <span className="inline-block bg-[#DCFCE7] text-[#15803D] text-xs font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full">Save money</span>
@@ -239,7 +241,7 @@ export default async function Home() {
       </section>
 
       {/* Results: fits scanned in the app. */}
-      <section className="px-6 py-20 md:py-24 bg-[#EEF5FF]">
+      <section className="px-5 md:px-6 py-14 md:py-24 bg-[#EEF5FF]">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">Any fit. Every piece.</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">Results straight from the app.</p>
@@ -252,7 +254,7 @@ export default async function Home() {
       </section>
 
       {/* Anywhere you see style */}
-      <section className="px-6 py-20 md:py-24 bg-white">
+      <section className="px-5 md:px-6 py-14 md:py-24 bg-white">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight">Shop from anywhere you see style</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg leading-relaxed mt-4">
@@ -267,7 +269,7 @@ export default async function Home() {
       </section>
 
       {/* Questions */}
-      <section id="faq" className="px-6 py-20 md:py-24 bg-[#EEF5FF] scroll-mt-16">
+      <section id="faq" className="px-5 md:px-6 py-14 md:py-24 bg-[#EEF5FF] scroll-mt-16">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">Frequently asked questions</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">The short answers. For anything else, <a href="/support" className="underline font-semibold text-[#1A1A1A]/80">Support</a> is here.</p>
@@ -286,7 +288,7 @@ export default async function Home() {
       </section>
 
       {/* Rating + download, on the app's blue. */}
-      <section className="px-6 py-20 md:py-28 text-center overflow-hidden" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #BFDBFA 100%)' }}>
+      <section className="px-5 md:px-6 py-14 md:py-28 text-center overflow-hidden" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #BFDBFA 100%)' }}>
         <div className="max-w-3xl mx-auto">
           {store ? (
             <div className="mb-12">
@@ -306,7 +308,7 @@ export default async function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="px-6 py-12 bg-white">
+      <footer className="px-6 pt-12 pb-28 md:pb-12 bg-white">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row items-start justify-between gap-10 mb-10">
             <div>
@@ -342,6 +344,12 @@ export default async function Home() {
           </div>
         </div>
       </footer>
+      {/* Phones: the download button stays within reach. */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] bg-white/85 backdrop-blur-xl border-t border-[#1A1A1A]/5">
+        <a href={APP_STORE_URL} className="flex items-center justify-center gap-2.5 bg-[#1A1A1A] text-white font-bold text-base py-3.5 rounded-[16px] active:scale-[0.98] transition">
+          <AppleLogo className="w-4 h-5" /> Download on the App Store
+        </a>
+      </div>
     </div>
   );
 }

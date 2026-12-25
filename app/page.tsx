@@ -130,7 +130,7 @@ export default async function Home() {
       {/* Hero: on a phone the video comes first; on a wide screen the words sit left and the phone right. */}
       <section className="px-6 pt-24 md:pt-36 pb-16 md:pb-24 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 50%, #EEF5FF 100%)' }}>
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-6 items-center">
-          <div className="md:order-2"><WelcomeVideo href={APP_STORE_URL} /></div>
+          <div className="md:order-2"><WelcomeVideo /></div>
           <div className="text-center md:text-left md:order-1">
             {store ? (
               <div className="inline-flex items-center gap-2 bg-white/70 rounded-full pl-3 pr-4 py-1.5 mb-6 text-sm font-semibold">

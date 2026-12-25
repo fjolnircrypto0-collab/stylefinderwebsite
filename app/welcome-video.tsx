@@ -18,7 +18,8 @@ const BEATS: [number, string][] = [
 // How big the flash is for each kind of moment (the app's own numbers).
 const BEAT_OF: Record<string, number> = { success: 1, heavy: 1, rigid: 0.9, medium: 0.65, light: 0.4, soft: 0.26, selection: 0.18 };
 
-export function WelcomeVideo({ href }: { href: string }) {
+// Not tappable: it just plays on a loop (no link, no pause, no menu); if a browser pauses it, it starts again.
+export function WelcomeVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const glow = useRef<HTMLDivElement>(null);
 
@@ -66,7 +67,7 @@ export function WelcomeVideo({ href }: { href: string }) {
   }, []);
 
   return (
-    <a href={href} aria-label="StyleFinder on the App Store" className="relative block mx-auto" style={{ width: 'min(70vw, 33vh, 310px)' }}>
+    <div aria-hidden="true" className="relative block mx-auto select-none pointer-events-none" style={{ width: 'min(70vw, 33vh, 310px)' }}>
       {/* The glow: nothing at rest, a flash with each moment (white at its heart, the app's blue around it). */}
       <div ref={glow} aria-hidden="true" className="absolute pointer-events-none"
         style={{
@@ -79,9 +80,12 @@ export function WelcomeVideo({ href }: { href: string }) {
           className="block w-full rounded-[11.5%/5.6%] bg-white"
           style={{ aspectRatio: '720 / 1476' }}
           src="/video/welcome.mp4" poster="/video/welcome-poster.jpg"
-          autoPlay muted loop playsInline preload="auto" disablePictureInPicture
+          autoPlay muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback
+          controls={false} tabIndex={-1}
+          onPause={(e) => { e.currentTarget.play().catch(() => {}); }}
+          onContextMenu={(e) => e.preventDefault()}
         />
       </div>
-    </a>
+    </div>
   );
 }

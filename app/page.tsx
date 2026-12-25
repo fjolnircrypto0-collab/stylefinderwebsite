@@ -1,8 +1,10 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import { WelcomeVideo } from './welcome-video';
 // The app on the App Store. A plain link (not a store badge script) so it
 // also works from TikTok's and Instagram's in-app browsers.
 const APP_STORE_URL = 'https://apps.apple.com/app/id6787039372';
+
 
 function AppleLogo({ className }: { className?: string }) {
   return (
@@ -31,9 +33,13 @@ export default function Home() {
 
       {/* Hero: the app is out. The app as it looks in the App Store (icon,
           name, first three screenshots) and one big button to it. */}
-      <section className="flex flex-col items-center px-6 pt-28 pb-10">
+      <section className="flex flex-col items-center px-6 pt-28 pb-10 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 45%, #EEF5FF 75%, #F7F7F2 100%)' }}>
+        {/* The first thing you see (25 Dec): the app's welcome video in a phone, on a loop, with its glow
+            (welcome-video.tsx), on the app's own light blue. */}
+        <div className="mb-10"><WelcomeVideo href={APP_STORE_URL} /></div>
+
         <div className="w-full max-w-xl mx-auto text-center">
-          <p className="text-7xl md:text-9xl font-black tracking-tighter leading-none text-[#1C1C1E] mb-8">
+          <p className="text-6xl md:text-8xl font-black tracking-tighter leading-none text-[#1C1C1E] mb-8">
             Out now!
           </p>
 

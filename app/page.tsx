@@ -39,9 +39,6 @@ export default function Home() {
         <div className="mb-10"><WelcomeVideo href={APP_STORE_URL} /></div>
 
         <div className="w-full max-w-xl mx-auto text-center">
-          <p className="text-6xl md:text-8xl font-black tracking-tighter leading-none text-[#1C1C1E] mb-8">
-            Out now!
-          </p>
 
           <a href={APP_STORE_URL} className="flex items-center gap-4 text-left mx-auto w-fit mb-8">
             <img src="/appstore/icon.png" alt="StyleFinder app icon" className="w-20 h-20 md:w-24 md:h-24 rounded-[22%] shadow-[0_8px_24px_rgba(0,0,0,0.18)]" />

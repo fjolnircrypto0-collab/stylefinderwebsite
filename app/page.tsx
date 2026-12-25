@@ -104,22 +104,11 @@ const REVIEWS = [
   { name: 'Owen D.', body: "didn't expect much but it actually works really well. props to whoever made this", photo: '5' },
 ];
 
-const STEPS = [
-  { n: '1', title: 'Spot it', body: 'See a fit you love.', img: '/site/step-spot.jpg' },
-  { n: '2', title: 'Scan it', body: 'Snap it or upload a screenshot.', img: '/site/step-scan.jpg' },
-  { n: '3', title: 'Shop it', body: 'Every piece, at every price.', img: '/site/step-shop.jpg' },
-];
-
 // Everything in the app, each on its own screen (from the app's welcome video).
 const INSIDE = [
-  { img: 'scan', title: 'Scan any outfit', body: 'A photo or a screenshot.' },
-  { img: 'results', title: 'Every piece found', body: 'With where to buy it.' },
-  { img: 'save', title: 'Same piece, for less', body: 'Exact match or cheaper.' },
-  { img: 'share', title: 'Share and inspire', body: 'Post your fits.' },
-  { img: 'profile', title: 'Your profile', body: 'Fits, followers, badges.' },
-  { img: 'fitcheck', title: 'Daily fit checks', body: 'With your friends.' },
-  { img: 'occasion', title: 'Outfits for any occasion', body: 'Date night, old money, winter.' },
-  { img: 'feed', title: 'Find any outfit you see', body: 'Tap Find this fit.' },
+  { title: 'Scan any outfit. Shop every piece for less.', imgs: ['scan', 'results', 'save'] },
+  { title: 'Share your fits. Inspire your friends.', imgs: ['share', 'profile', 'fitcheck'] },
+  { title: 'A feed of outfits for every occasion.', imgs: ['categories', 'occasion', 'feed'] },
 ];
 
 const FAQ = [
@@ -144,7 +133,6 @@ export default async function Home() {
             StyleFinder
           </a>
           <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-[#1A1A1A]/70">
-            <a href="#how" className="hover:text-[#1A1A1A] transition">How it works</a>
             <a href="#save" className="hover:text-[#1A1A1A] transition">Save money</a>
             <a href="#reviews" className="hover:text-[#1A1A1A] transition">Reviews</a>
             <a href="#faq" className="hover:text-[#1A1A1A] transition">FAQ</a>
@@ -182,37 +170,19 @@ export default async function Home() {
       </section>
 
       {/* What's inside: every part of the app, on its own screens. */}
-      <section className="px-5 md:px-6 py-14 md:py-24 bg-white">
+      <section id="how" className="px-5 md:px-6 py-14 md:py-24 bg-white scroll-mt-16">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">What&apos;s inside StyleFinder?</h2>
-          <div className="flex flex-wrap justify-center gap-y-8 md:gap-y-14 mt-8 md:mt-14 -mx-1.5 md:mx-0">
-            {INSIDE.map((x) => (
-              <div key={x.img} className="w-1/3 px-1.5 md:px-8 flex flex-col items-center text-center">
-                <Phone src={`/site/in-${x.img}.jpg`} alt={`${x.title}: StyleFinder`} className="w-full md:w-[78%]" />
-                <h3 className="text-[13px] leading-tight md:text-xl font-black tracking-tight mt-3 md:mt-5">{x.title}</h3>
-                <p className="hidden md:block text-[#1A1A1A]/55 text-sm mt-1.5">{x.body}</p>
+          {INSIDE.map((row) => (
+            <div key={row.title} className="mt-10 md:mt-20">
+              <h3 className="text-[22px] leading-tight md:text-4xl font-black tracking-tight text-center max-w-[20rem] md:max-w-none mx-auto">{row.title}</h3>
+              <div className="grid grid-cols-3 gap-2.5 md:gap-14 mt-5 md:mt-9 md:px-16">
+                {row.imgs.map((img) => (
+                  <Phone key={img} src={`/site/in-${img}.jpg`} alt={`${row.title} StyleFinder`} className="w-full" />
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works: the onboarding's three steps. */}
-      <section id="how" className="px-5 md:px-6 py-14 md:py-24 scroll-mt-16" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #D9E9FF 100%)' }}>
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">How it works</h2>
-          <div className="grid md:grid-cols-3 gap-8 mt-9 md:mt-14">
-            {STEPS.map((s) => (
-              <div key={s.n} className="flex md:flex-col items-center gap-5 md:gap-0 text-left md:text-center">
-                <Phone src={s.img} alt={`${s.title}: StyleFinder`} className="w-[40%] md:w-[68%] shrink-0" />
-                <div className="md:flex md:flex-col md:items-center">
-                <div className="md:mt-7 w-9 h-9 rounded-full bg-[#1A1A1A] text-white text-sm font-black flex items-center justify-center">{s.n}</div>
-                <h3 className="text-2xl font-black tracking-tight mt-3">{s.title}</h3>
-                <p className="text-[#1A1A1A]/55 text-[15px] leading-relaxed mt-2 max-w-xs">{s.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </section>
 

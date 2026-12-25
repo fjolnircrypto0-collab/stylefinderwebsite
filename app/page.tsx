@@ -3,7 +3,7 @@
 // onboarding shows: the welcome video, how it works, save money, real results, real reviews. Section order:
 // hero → reviews → what's inside → how it works → save money → results → anywhere → questions → rating → download.
 import { WelcomeVideo } from './welcome-video';
-import { InsideRow } from './inside-row';
+import { ReviewsRow } from './inside-row';
 
 // The app on the App Store. A plain link (not a store badge script) so it
 // also works from TikTok's and Instagram's in-app browsers.
@@ -105,30 +105,30 @@ const REVIEWS = [
 ];
 
 const STEPS = [
-  { n: '1', title: 'Spot it', body: 'See a fit you love on Instagram, TikTok, Pinterest or out on the street. Screenshot it or take a photo.', img: '/site/step-spot.jpg' },
-  { n: '2', title: 'Scan it', body: 'StyleFinder looks at the whole photo and picks out every piece: the jacket, the jeans, the shoes, the bag.', img: '/site/step-scan.jpg' },
-  { n: '3', title: 'Shop it', body: 'Each piece comes back with where to buy it, new and second hand, from the exact one to the cheapest look-alike.', img: '/site/step-shop.jpg' },
+  { n: '1', title: 'Spot it', body: 'See a fit you love.', img: '/site/step-spot.jpg' },
+  { n: '2', title: 'Scan it', body: 'Snap it or upload a screenshot.', img: '/site/step-scan.jpg' },
+  { n: '3', title: 'Shop it', body: 'Every piece, at every price.', img: '/site/step-shop.jpg' },
 ];
 
 // Everything in the app, each on its own screen (from the app's welcome video).
 const INSIDE = [
-  { img: 'scan', title: 'Scan any outfit', body: 'Snap a photo or upload a screenshot and pick the pieces you want.' },
-  { img: 'results', title: 'Every piece found', body: 'Each item comes back with where to buy it.' },
-  { img: 'save', title: 'Same piece, for less', body: 'The exact match next to cheaper and second-hand ones.' },
-  { img: 'share', title: 'Share and inspire', body: 'Post your fits and let friends shop them.' },
-  { img: 'profile', title: 'Your profile', body: 'Your fits, your followers and badges to earn.' },
-  { img: 'fitcheck', title: 'Daily fit checks', body: 'An outfit of the day with your friends, with reactions.' },
-  { img: 'occasion', title: 'Outfits for any occasion', body: 'Search date night, old money, winter and more.' },
-  { img: 'feed', title: 'Find any outfit you see', body: 'See a fit you like in the feed? Tap Find this fit.' },
+  { img: 'scan', title: 'Scan any outfit', body: 'A photo or a screenshot.' },
+  { img: 'results', title: 'Every piece found', body: 'With where to buy it.' },
+  { img: 'save', title: 'Same piece, for less', body: 'Exact match or cheaper.' },
+  { img: 'share', title: 'Share and inspire', body: 'Post your fits.' },
+  { img: 'profile', title: 'Your profile', body: 'Fits, followers, badges.' },
+  { img: 'fitcheck', title: 'Daily fit checks', body: 'With your friends.' },
+  { img: 'occasion', title: 'Outfits for any occasion', body: 'Date night, old money, winter.' },
+  { img: 'feed', title: 'Find any outfit you see', body: 'Tap Find this fit.' },
 ];
 
 const FAQ = [
-  { q: 'How does StyleFinder work?', a: 'Take a photo or upload a screenshot of any outfit. StyleFinder finds every piece in the picture and shows you where to buy each one, across shops and resale sites, at different prices.' },
-  { q: 'Is it free?', a: 'StyleFinder is free to download and free to try. Premium is a subscription; the plans, the free trial and the price in your country are shown in the app and on the App Store before you pay anything.' },
-  { q: 'How do I cancel?', a: 'In the app, open your profile, then Settings → Manage Subscription. Or on your iPhone: Settings → your name → Subscriptions → StyleFinder. You keep Premium until the end of the time you paid for.' },
-  { q: 'I paid but Premium is not on. What now?', a: 'Open Settings → Manage Subscription in the app and tap Restore Purchases, signed in to the same Apple account you paid with. Still stuck? Write to us and we will sort it out.' },
-  { q: 'Does it find the exact item?', a: 'Often, yes. When the exact piece is out there it is shown first, followed by close matches and cheaper alternatives, so you can choose by look and by price.' },
-  { q: 'Which phones does it work on?', a: 'StyleFinder is on iPhone today.' },
+  { q: 'How does StyleFinder work?', a: 'Upload a photo of any outfit. We find every piece and where to buy it.' },
+  { q: 'Is it free?', a: 'Free to download and try. Premium is a subscription; you see the price before you pay.' },
+  { q: 'How do I cancel?', a: 'In the app: Settings → Manage Subscription. Or iPhone Settings → your name → Subscriptions.' },
+  { q: 'I paid but Premium is not on. What now?', a: 'In the app: Settings → Manage Subscription → Restore Purchases. Still stuck? Write to us.' },
+  { q: 'Does it find the exact item?', a: 'Often, yes. The exact piece comes first, then close and cheaper matches.' },
+  { q: 'Which phones does it work on?', a: 'iPhone.' },
 ];
 
 export default async function Home() {
@@ -168,7 +168,7 @@ export default async function Home() {
               <span className="block text-[2rem] md:text-[3.1rem] font-bold leading-[1.1] text-[#1A1A1A]/65 mt-2">Find any outfit with just a photo.</span>
             </h1>
             <p className="text-base md:text-lg text-[#1A1A1A]/60 leading-relaxed max-w-md mx-auto md:mx-0 mt-5">
-              Snap a fit or upload a screenshot. StyleFinder finds every piece and shows you where to buy it, at every price.
+              Snap a fit. Shop every piece.
             </p>
             <div className="mt-8"><StoreButton big /></div>
             <p className="text-xs font-semibold text-[#1A1A1A]/45 mt-4">Free to try · iPhone</p>
@@ -176,38 +176,31 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Reviews: real ones, each with one of the app's own results. */}
-      <section id="reviews" className="px-5 md:px-6 py-14 md:py-24 bg-[#EEF5FF] scroll-mt-16">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">People are finding their fits</h2>
-          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">What they say after their first scans.</p>
-          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-8 sm:mt-12 -mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-4 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {REVIEWS.map((r) => (
-              <figure key={r.name} className="bg-white rounded-[24px] p-6 flex flex-col items-center text-center shrink-0 w-[78%] sm:w-auto snap-center" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
-                <img src={`/site/face-${r.photo}.jpg`} alt="" loading="lazy" className="w-20 h-20 rounded-full object-cover border-[3px] border-white" style={{ boxShadow: '0 6px 16px rgba(30,60,110,0.18)' }} />
-                <figcaption className="text-base font-black mt-3">{r.name}</figcaption>
-                <div className="mt-1"><Stars className="w-4 h-4" /></div>
-                <blockquote className="text-[15px] leading-snug text-[#1A1A1A]/70 mt-3">&ldquo;{r.body}&rdquo;</blockquote>
-              </figure>
-            ))}
-          </div>
-        </div>
+      {/* Reviews: real ones, shown as on the app's paywall (a result, the name, five stars, the words). */}
+      <section id="reviews" className="px-5 md:px-6 py-6 md:py-10 bg-[#EEF5FF] scroll-mt-16 overflow-hidden">
+        <ReviewsRow items={REVIEWS} />
       </section>
 
       {/* What's inside: every part of the app, on its own screens. */}
       <section className="px-5 md:px-6 py-14 md:py-24 bg-white">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">What&apos;s inside StyleFinder?</h2>
-          <p className="text-[#1A1A1A]/55 text-base md:text-lg mt-3 max-w-xl mx-auto text-center">A scanner for any outfit, a feed of fits to shop, and your friends&apos; fits every day.</p>
+          <div className="flex flex-wrap justify-center gap-y-8 md:gap-y-14 mt-8 md:mt-14 -mx-1.5 md:mx-0">
+            {INSIDE.map((x) => (
+              <div key={x.img} className="w-1/3 px-1.5 md:px-8 flex flex-col items-center text-center">
+                <Phone src={`/site/in-${x.img}.jpg`} alt={`${x.title}: StyleFinder`} className="w-full md:w-[78%]" />
+                <h3 className="text-[13px] leading-tight md:text-xl font-black tracking-tight mt-3 md:mt-5">{x.title}</h3>
+                <p className="hidden md:block text-[#1A1A1A]/55 text-sm mt-1.5">{x.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <InsideRow items={INSIDE} />
       </section>
 
       {/* How it works: the onboarding's three steps. */}
       <section id="how" className="px-5 md:px-6 py-14 md:py-24 scroll-mt-16" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #D9E9FF 100%)' }}>
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">How it works</h2>
-          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">From &ldquo;where is that from?&rdquo; to your cart in three steps.</p>
           <div className="grid md:grid-cols-3 gap-8 mt-9 md:mt-14">
             {STEPS.map((s) => (
               <div key={s.n} className="flex md:flex-col items-center gap-5 md:gap-0 text-left md:text-center">
@@ -230,10 +223,10 @@ export default async function Home() {
             <span className="inline-block bg-[#DCFCE7] text-[#15803D] text-xs font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full">Save money</span>
             <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.02] mt-5">Same piece.<br /><span className="text-[#16A34A]">For less.</span></h2>
             <p className="text-[#1A1A1A]/55 text-base md:text-lg leading-relaxed mt-5 max-w-md mx-auto md:mx-0">
-              Every scan searches new and second hand at the same time. You see the piece you wanted next to the same look for less, so you never overpay for it.
+              New and second hand, side by side.
             </p>
             <ul className="mt-7 space-y-3 text-[15px] font-semibold inline-block text-left">
-              {['Every price, side by side', 'On sale and second hand included', 'Alerts when something you liked gets cheaper'].map((x) => (
+              {['Every price', 'Sales and second hand', 'Price-drop alerts'].map((x) => (
                 <li key={x} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-[#16A34A] flex items-center justify-center shrink-0">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg>
@@ -251,7 +244,6 @@ export default async function Home() {
       <section className="px-5 md:px-6 py-14 md:py-24 bg-[#EEF5FF]">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">Any fit. Every piece.</h2>
-          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">Results straight from the app.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 mt-12">
             {['01', '02', '03', '04', '05', '06', '07', '08'].map((n) => (
               <img key={n} src={`/site/wall-${n}.jpg`} alt="An outfit scanned in StyleFinder with the pieces it found" loading="lazy" className="w-full rounded-[18px] md:rounded-[24px]" style={{ boxShadow: '0 10px 28px rgba(30,60,110,0.12)' }} />
@@ -265,7 +257,7 @@ export default async function Home() {
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight">Shop from anywhere you see style</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg leading-relaxed mt-4">
-            A screenshot, a saved post, a photo of someone walking past. If you can see it, StyleFinder can find it.
+            If you can see it, we can find it.
           </p>
           <div className="flex flex-wrap justify-center gap-2.5 mt-8">
             {['Instagram', 'TikTok', 'Pinterest', 'Snapchat', 'X', 'Magazines', 'Shop windows', 'Real life'].map((p) => (
@@ -279,7 +271,6 @@ export default async function Home() {
       <section id="faq" className="px-5 md:px-6 py-14 md:py-24 bg-[#EEF5FF] scroll-mt-16">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">Frequently asked questions</h2>
-          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">The short answers. For anything else, <a href="/support" className="underline font-semibold text-[#1A1A1A]/80">Support</a> is here.</p>
           <div className="mt-10 space-y-3">
             {FAQ.map((f) => (
               <details key={f.q} className="group bg-white rounded-[20px] px-6 py-5">

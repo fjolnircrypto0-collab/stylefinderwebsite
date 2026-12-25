@@ -22,6 +22,7 @@ const BEAT_OF: Record<string, number> = { success: 1, heavy: 1, rigid: 0.9, medi
 export function WelcomeVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const glow = useRef<HTMLDivElement>(null);
+  const tap = useRef<HTMLLabelElement>(null);
 
   useEffect(() => {
     const v = video.current, g = glow.current;
@@ -31,6 +32,19 @@ export function WelcomeVideo() {
     v.muted = true;
     v.play().catch(() => {});
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    // The moments are felt too (a short buzz), but only while the video is on screen: scrolled past, nothing.
+    // Android phones buzz through the browser; iPhones only where Safari allows its switch tick.
+    let seen = true;
+    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) navigator.vibrate?.(0); }, { threshold: 0.5 });
+    watch.observe(v);
+    const buzz = (strength: number) => {
+      if (!seen || document.hidden) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(Math.round(8 + 22 * strength));
+        else if (strength >= 0.4) tap.current?.click();
+      } catch {}
+    };
 
     let last = { at: 0, strength: 0 };
     const flash = (strength: number) => {
@@ -57,13 +71,13 @@ export function WelcomeVideo() {
         const [at, kind] = BEATS[next++];
         if (t - at > 0.4) continue; // long past (the tab was in the background): skipped
         // The scan line: the faintest flicker every 40 ms for 640 ms.
-        if (kind === 'scan') for (let i = 0; i < 16; i++) timers.push(setTimeout(() => flash(0.18), i * 40));
-        else flash(BEAT_OF[kind] ?? 0.3);
+        if (kind === 'scan') for (let i = 0; i < 16; i++) timers.push(setTimeout(() => { flash(0.18); if (i % 4 === 0) buzz(0.18); }, i * 40));
+        else { flash(BEAT_OF[kind] ?? 0.3); buzz(BEAT_OF[kind] ?? 0.3); }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); };
+    return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); watch.disconnect(); };
   }, []);
 
   return (
@@ -86,6 +100,10 @@ export function WelcomeVideo() {
           onContextMenu={(e) => e.preventDefault()}
         />
       </div>
+      {/* iPhone Safari's switch: flipping it gives a small tick. Never seen, never tappable. */}
+      <label ref={tap} aria-hidden="true" className="absolute opacity-0 pointer-events-none" style={{ width: 1, height: 1, overflow: 'hidden' }}>
+        <input type="checkbox" tabIndex={-1} {...{ switch: '' }} />
+      </label>
     </div>
   );
 }

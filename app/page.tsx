@@ -52,6 +52,22 @@ function Stars({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
+function Proof({ rating, className = '' }: { rating: string; className?: string }) {
+  return (
+    <a href="#reviews" className={`items-center gap-3 bg-white/75 rounded-full pl-2 pr-5 py-2 text-sm font-bold ${className}`}>
+      <span className="flex -space-x-2.5">
+        {['w1', '1', 'w2', '4'].map((n) => (
+          <img key={n} src={`/site/face-${n}.jpg`} alt="" className="w-9 h-9 rounded-full object-cover border-2 border-white" />
+        ))}
+      </span>
+      <span className="text-left leading-tight">
+        <Stars className="w-3.5 h-3.5" />
+        <span className="block">{rating} rating · Loved by our users</span>
+      </span>
+    </a>
+  );
+}
+
 function StoreButton({ big = false, light = false }: { big?: boolean; light?: boolean }) {
   return (
     <a
@@ -129,14 +145,11 @@ export default async function Home() {
 
       {/* Hero: on a phone the video comes first; on a wide screen the words sit left and the phone right. */}
       <section className="px-6 pt-24 md:pt-36 pb-16 md:pb-24 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 50%, #EEF5FF 100%)' }}>
+        {store ? <div className="md:hidden flex justify-center mb-7"><Proof rating={store.rating} className="inline-flex" /></div> : null}
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-6 items-center">
           <div className="md:order-2"><WelcomeVideo /></div>
           <div className="text-center md:text-left md:order-1">
-            {store ? (
-              <div className="inline-flex items-center gap-2 bg-white/70 rounded-full pl-3 pr-4 py-1.5 mb-6 text-sm font-semibold">
-                <Stars /> <span>{store.rating} on the App Store</span>
-              </div>
-            ) : null}
+            {store ? <Proof rating={store.rating} className="hidden md:inline-flex mb-6" /> : null}
             <h1 className="tracking-tight">
               <span className="block text-[2.9rem] md:text-[4.6rem] font-black leading-[1.02]">Meet StyleFinder.</span>
               <span className="block text-[2rem] md:text-[3.1rem] font-bold leading-[1.1] text-[#1A1A1A]/65 mt-2">Find any outfit with just a photo.</span>
@@ -156,9 +169,9 @@ export default async function Home() {
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">People are finding their fits</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">What they say after their first scans.</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
-            {REVIEWS.map((r, i) => (
+            {REVIEWS.map((r) => (
               <figure key={r.name} className="bg-white rounded-[24px] p-6 flex flex-col items-center text-center" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
-                <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-black text-white" style={{ background: ['#4DA8FF', '#1A1A1A', '#7FB8F5', '#2F6FB5', '#1A1A1A', '#4DA8FF'][i] }} aria-hidden="true">{r.name[0]}</div>
+                <img src={`/site/face-${r.photo}.jpg`} alt="" loading="lazy" className="w-20 h-20 rounded-full object-cover border-[3px] border-white" style={{ boxShadow: '0 6px 16px rgba(30,60,110,0.18)' }} />
                 <figcaption className="text-base font-black mt-3">{r.name}</figcaption>
                 <div className="mt-1"><Stars className="w-4 h-4" /></div>
                 <blockquote className="text-[15px] leading-snug text-[#1A1A1A]/70 mt-3">&ldquo;{r.body}&rdquo;</blockquote>

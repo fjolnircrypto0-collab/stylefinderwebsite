@@ -3,6 +3,7 @@
 // onboarding shows: the welcome video, how it works, save money, real results, real reviews. Section order:
 // hero → reviews → what's inside → how it works → save money → results → anywhere → questions → rating → download.
 import { WelcomeVideo } from './welcome-video';
+import { InsideRow } from './inside-row';
 
 // The app on the App Store. A plain link (not a store badge script) so it
 // also works from TikTok's and Instagram's in-app browsers.
@@ -54,15 +55,15 @@ function Stars({ className = 'w-4 h-4' }: { className?: string }) {
 
 function Proof({ rating, className = '' }: { rating: string; className?: string }) {
   return (
-    <a href="#reviews" className={`items-center gap-3 bg-white/75 rounded-full pl-2 pr-5 py-2 text-sm font-bold ${className}`}>
-      <span className="flex -space-x-2.5">
+    <a href="#reviews" className={`items-center gap-3.5 ${className}`}>
+      <span className="flex -space-x-3 shrink-0">
         {['w1', '1', 'w2', '4'].map((n) => (
-          <img key={n} src={`/site/face-${n}.jpg`} alt="" className="w-9 h-9 rounded-full object-cover border-2 border-white" />
+          <img key={n} src={`/site/face-${n}.jpg`} alt="" className="w-11 h-11 rounded-full object-cover border-[2.5px] border-white shrink-0" style={{ boxShadow: '0 3px 8px rgba(30,60,110,0.18)' }} />
         ))}
       </span>
-      <span className="text-left leading-tight">
-        <Stars className="w-3.5 h-3.5" />
-        <span className="block">{rating} rating · Loved by our users</span>
+      <span className="flex flex-col items-start gap-1 whitespace-nowrap">
+        <span className="flex items-center gap-2"><Stars className="w-[18px] h-[18px]" /><span className="text-base font-black leading-none">{rating}</span></span>
+        <span className="text-[13px] font-semibold leading-none text-[#1A1A1A]/60">Loved by our users</span>
       </span>
     </a>
   );
@@ -114,11 +115,11 @@ const INSIDE = [
   { img: 'scan', title: 'Scan any outfit', body: 'Snap a photo or upload a screenshot and pick the pieces you want.' },
   { img: 'results', title: 'Every piece found', body: 'Each item comes back with where to buy it.' },
   { img: 'save', title: 'Same piece, for less', body: 'The exact match next to cheaper and second-hand ones.' },
-  { img: 'feed', title: 'A feed you can shop', body: 'See a fit you like? Tap Find this fit.' },
-  { img: 'occasion', title: 'Outfits for any occasion', body: 'Search date night, old money, winter and more.' },
   { img: 'share', title: 'Share and inspire', body: 'Post your fits and let friends shop them.' },
-  { img: 'fitcheck', title: 'Daily fit checks', body: 'An outfit of the day with your friends, with reactions.' },
   { img: 'profile', title: 'Your profile', body: 'Your fits, your followers and badges to earn.' },
+  { img: 'fitcheck', title: 'Daily fit checks', body: 'An outfit of the day with your friends, with reactions.' },
+  { img: 'occasion', title: 'Outfits for any occasion', body: 'Search date night, old money, winter and more.' },
+  { img: 'feed', title: 'Find any outfit you see', body: 'See a fit you like in the feed? Tap Find this fit.' },
 ];
 
 const FAQ = [
@@ -198,16 +199,8 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">What&apos;s inside StyleFinder?</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg mt-3 max-w-xl mx-auto text-center">A scanner for any outfit, a feed of fits to shop, and your friends&apos; fits every day.</p>
-          <div className="flex md:grid md:grid-cols-4 gap-5 md:gap-x-8 md:gap-y-14 mt-9 md:mt-14 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {INSIDE.map((x) => (
-              <div key={x.img} className="shrink-0 w-[58%] sm:w-[36%] md:w-auto snap-center flex flex-col items-center text-center">
-                <Phone src={`/site/in-${x.img}.jpg`} alt={`${x.title}: StyleFinder`} className="w-full md:w-[84%]" />
-                <h3 className="text-xl font-black tracking-tight mt-5">{x.title}</h3>
-                <p className="text-[#1A1A1A]/55 text-sm leading-relaxed mt-1.5 max-w-[15rem]">{x.body}</p>
-              </div>
-            ))}
-          </div>
         </div>
+        <InsideRow items={INSIDE} />
       </section>
 
       {/* How it works: the onboarding's three steps. */}

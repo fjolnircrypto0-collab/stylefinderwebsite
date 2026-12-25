@@ -3,6 +3,7 @@
 // onboarding shows: the welcome video, how it works, save money, real results, real reviews. Section order:
 // hero → reviews → what's inside → how it works → save money → results → anywhere → questions → rating → download.
 import { WelcomeVideo } from './welcome-video';
+import { LiveCount } from './live-count';
 import { ReviewsRow } from './inside-row';
 
 // The app on the App Store. A plain link (not a store badge script) so it
@@ -146,9 +147,9 @@ export default async function Home() {
 
       {/* Hero: on a phone the video comes first; on a wide screen the words sit left and the phone right. */}
       <section className="px-6 pt-24 md:pt-36 pb-16 md:pb-24 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 50%, #EEF5FF 100%)' }}>
-        {store ? <div className="md:hidden relative z-10 flex justify-center mb-7"><Proof rating={store.rating} className="inline-flex" /></div> : null}
+        {store ? <div className="md:hidden relative z-10 flex justify-center mb-4"><Proof rating={store.rating} className="inline-flex" /></div> : null}
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-6 items-center">
-          <div className="md:order-2"><WelcomeVideo /></div>
+          <div className="md:order-2"><LiveCount /><WelcomeVideo /></div>
           <div className="text-center md:text-left md:order-1">
             {store ? <Proof rating={store.rating} className="hidden md:inline-flex mb-6" /> : null}
             <h1 className="tracking-tight">

@@ -55,15 +55,15 @@ function Stars({ className = 'w-4 h-4' }: { className?: string }) {
 
 function Proof({ rating, className = '' }: { rating: string; className?: string }) {
   return (
-    <a href="#reviews" className={`items-center gap-3.5 ${className}`}>
+    <a href="#reviews" className={`items-center gap-3.5 bg-white rounded-[22px] pl-3 pr-5 py-2.5 ${className}`} style={{ boxShadow: '0 10px 28px rgba(30,60,110,0.16)' }}>
       <span className="flex -space-x-3 shrink-0">
         {['w1', '1', 'w2', '4'].map((n) => (
           <img key={n} src={`/site/face-${n}.jpg`} alt="" className="w-11 h-11 rounded-full object-cover border-[2.5px] border-white shrink-0" style={{ boxShadow: '0 3px 8px rgba(30,60,110,0.18)' }} />
         ))}
       </span>
-      <span className="flex flex-col items-start gap-1 whitespace-nowrap">
-        <span className="flex items-center gap-2"><Stars className="w-[18px] h-[18px]" /><span className="text-base font-black leading-none">{rating}</span></span>
-        <span className="text-[13px] font-semibold leading-none text-[#1A1A1A]/60">#1 Fashion App</span>
+      <span className="flex flex-col items-start gap-1.5 whitespace-nowrap">
+        <span className="text-[17px] font-black leading-none tracking-tight text-[#1A1A1A]">#1 Fashion App</span>
+        <span className="flex items-center gap-1.5"><Stars className="w-[15px] h-[15px]" /><span className="text-sm font-bold leading-none text-[#1A1A1A]/70">{rating}</span></span>
       </span>
     </a>
   );
@@ -158,7 +158,7 @@ export default async function Home() {
 
       {/* Hero: on a phone the video comes first; on a wide screen the words sit left and the phone right. */}
       <section className="px-6 pt-24 md:pt-36 pb-16 md:pb-24 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 50%, #EEF5FF 100%)' }}>
-        {store ? <div className="md:hidden flex justify-center mb-7"><Proof rating={store.rating} className="inline-flex" /></div> : null}
+        {store ? <div className="md:hidden relative z-10 flex justify-center mb-7"><Proof rating={store.rating} className="inline-flex" /></div> : null}
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-6 items-center">
           <div className="md:order-2"><WelcomeVideo /></div>
           <div className="text-center md:text-left md:order-1">

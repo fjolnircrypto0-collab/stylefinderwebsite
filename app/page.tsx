@@ -156,14 +156,12 @@ export default async function Home() {
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">People are finding their fits</h2>
           <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">What they say after their first scans.</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
-            {REVIEWS.map((r) => (
-              <figure key={r.name} className="bg-white rounded-[24px] p-5 flex gap-4 items-start" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
-                <img src={`/site/review-${r.photo}.jpg`} alt="" loading="lazy" className="w-20 rounded-[12px] shrink-0" />
-                <div>
-                  <Stars className="w-3.5 h-3.5" />
-                  <blockquote className="text-[15px] leading-snug mt-2">{r.body}</blockquote>
-                  <figcaption className="text-sm font-bold text-[#1A1A1A]/50 mt-2">{r.name}</figcaption>
-                </div>
+            {REVIEWS.map((r, i) => (
+              <figure key={r.name} className="bg-white rounded-[24px] p-6 flex flex-col items-center text-center" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
+                <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-black text-white" style={{ background: ['#4DA8FF', '#1A1A1A', '#7FB8F5', '#2F6FB5', '#1A1A1A', '#4DA8FF'][i] }} aria-hidden="true">{r.name[0]}</div>
+                <figcaption className="text-base font-black mt-3">{r.name}</figcaption>
+                <div className="mt-1"><Stars className="w-4 h-4" /></div>
+                <blockquote className="text-[15px] leading-snug text-[#1A1A1A]/70 mt-3">&ldquo;{r.body}&rdquo;</blockquote>
               </figure>
             ))}
           </div>

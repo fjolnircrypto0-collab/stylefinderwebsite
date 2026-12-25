@@ -63,7 +63,7 @@ function Proof({ rating, className = '' }: { rating: string; className?: string 
       </span>
       <span className="flex flex-col items-start gap-1 whitespace-nowrap">
         <span className="flex items-center gap-2"><Stars className="w-[18px] h-[18px]" /><span className="text-base font-black leading-none">{rating}</span></span>
-        <span className="text-[13px] font-semibold leading-none text-[#1A1A1A]/60">Loved by our users</span>
+        <span className="text-[13px] font-semibold leading-none text-[#1A1A1A]/60">#1 Fashion App</span>
       </span>
     </a>
   );

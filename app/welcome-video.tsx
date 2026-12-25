@@ -56,8 +56,8 @@ export function WelcomeVideo() {
       last = { at: now, strength };
       // The phone itself gives a small pulse with the moment (bigger for the big ones).
       phone.current?.animate(
-        [{ transform: 'scale(1)' }, { transform: `scale(${1 + 0.035 * strength})`, offset: 0.3 }, { transform: 'scale(1)' }],
-        { duration: 180 + 220 * strength, easing: 'ease-out' },
+        [{ transform: 'scale(1)' }, { transform: `scale(${1.012 + 0.05 * strength})`, offset: 0.3 }, { transform: 'scale(1)' }],
+        { duration: 240 + 260 * strength, easing: 'ease-out' },
       );
       const out = 200 + 340 * strength; // the bigger the moment, the longer it lingers
       g.getAnimations().forEach((a) => a.cancel());

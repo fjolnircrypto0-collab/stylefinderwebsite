@@ -8,14 +8,27 @@ import { WelcomeVideo } from './welcome-video';
 // also works from TikTok's and Instagram's in-app browsers.
 const APP_STORE_URL = 'https://apps.apple.com/app/id6787039372';
 
-// The rating shown is the App Store's own, read from Apple (again every few hours); nothing shows if it can't be read.
+// The rating shown is the App Store's own, read from Apple (again every few hours) and averaged over the
+// countries the app has ratings in, weighted by how many each has; nothing shows if it can't be read.
+const STORES = ['us', 'is', 'gb', 'de', 'dk', 'se', 'no', 'au', 'ca', 'nl', 'fr', 'es', 'it', 'ie', 'fi'];
 async function storeRating(): Promise<{ rating: string; count: number } | null> {
   try {
-    const res = await fetch('https://itunes.apple.com/lookup?id=6787039372&country=us', { next: { revalidate: 21600 } });
-    const app = (await res.json())?.results?.[0];
-    const rating = Number(app?.averageUserRating);
-    if (!rating || rating < 4) return null;
-    return { rating: rating.toFixed(1), count: Number(app?.userRatingCount) || 0 };
+    const each = await Promise.all(
+      STORES.map(async (c) => {
+        try {
+          const res = await fetch(`https://itunes.apple.com/lookup?id=6787039372&country=${c}`, { next: { revalidate: 21600 } });
+          const app = (await res.json())?.results?.[0];
+          return { r: Number(app?.averageUserRating) || 0, n: Number(app?.userRatingCount) || 0 };
+        } catch {
+          return { r: 0, n: 0 };
+        }
+      }),
+    );
+    const count = each.reduce((t, x) => t + x.n, 0);
+    if (!count) return null;
+    const rating = each.reduce((t, x) => t + x.r * x.n, 0) / count;
+    if (rating < 4) return null;
+    return { rating: rating.toFixed(1), count };
   } catch {
     return null;
   }

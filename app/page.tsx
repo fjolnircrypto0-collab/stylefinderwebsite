@@ -1,10 +1,25 @@
-'use client';
 /* eslint-disable @next/next/no-img-element */
+// The home page (25 Dec, rebuilt): the app's own colours (its light blue, white panels, ink) and what its
+// onboarding shows: the welcome video, how it works, save money, real results, real reviews. Section order:
+// hero → reviews → what's inside → how it works → save money → results → anywhere → questions → rating → download.
 import { WelcomeVideo } from './welcome-video';
+
 // The app on the App Store. A plain link (not a store badge script) so it
 // also works from TikTok's and Instagram's in-app browsers.
 const APP_STORE_URL = 'https://apps.apple.com/app/id6787039372';
 
+// The rating shown is the App Store's own, read from Apple (again every few hours); nothing shows if it can't be read.
+async function storeRating(): Promise<{ rating: string; count: number } | null> {
+  try {
+    const res = await fetch('https://itunes.apple.com/lookup?id=6787039372&country=us', { next: { revalidate: 21600 } });
+    const app = (await res.json())?.results?.[0];
+    const rating = Number(app?.averageUserRating);
+    if (!rating || rating < 4) return null;
+    return { rating: rating.toFixed(1), count: Number(app?.userRatingCount) || 0 };
+  } catch {
+    return null;
+  }
+}
 
 function AppleLogo({ className }: { className?: string }) {
   return (
@@ -14,198 +29,291 @@ function AppleLogo({ className }: { className?: string }) {
   );
 }
 
-export default function Home() {
+function Stars({ className = 'w-4 h-4' }: { className?: string }) {
   return (
-    <div className="bg-[#F7F7F2] text-[#1C1C1E] min-h-screen" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif' }}>
+    <span className="inline-flex gap-0.5" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} className={className} viewBox="0 0 24 24" fill="#FFB800"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.700 1.300 6.700L12 17.600 5.900 20.900l1.300-6.700-5-4.700 6.800-.8z" /></svg>
+      ))}
+    </span>
+  );
+}
 
-      {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#F7F7F2]/80 border-b border-black/5">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+function StoreButton({ big = false, light = false }: { big?: boolean; light?: boolean }) {
+  return (
+    <a
+      href={APP_STORE_URL}
+      className={`inline-flex items-center justify-center gap-3 rounded-[18px] transition active:scale-[0.98] ${big ? 'px-8 py-5' : 'px-6 py-3.5'} ${light ? 'bg-white text-[#1A1A1A] hover:bg-white/90' : 'bg-[#1A1A1A] text-white hover:bg-[#1A1A1A]/90'}`}
+      style={{ boxShadow: light ? '0 10px 30px rgba(0,0,0,0.25)' : '0 12px 34px rgba(26,26,26,0.25)' }}
+    >
+      <AppleLogo className={big ? 'w-7 h-9 shrink-0' : 'w-5 h-6 shrink-0'} />
+      <span className="text-left leading-tight">
+        <span className={`block font-medium opacity-70 ${big ? 'text-sm' : 'text-[11px]'}`}>Download on the</span>
+        <span className={`block font-black tracking-tight ${big ? 'text-3xl' : 'text-xl'}`}>App Store</span>
+      </span>
+    </a>
+  );
+}
+
+// A picture in the app's phone frame.
+function Phone({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+  return (
+    <div className={`rounded-[13%/6.2%] bg-[#1A1A1A] p-[2.6%] ${className}`} style={{ boxShadow: '0 22px 50px rgba(30,60,110,0.22)' }}>
+      <img src={src} alt={alt} loading="lazy" className="block w-full rounded-[11.5%/5.5%] bg-white" />
+    </div>
+  );
+}
+
+// Real reviews from people who used the app (the same ones the app shows), each with a result from the app.
+const REVIEWS = [
+  { name: 'Sophia L.', body: 'the cheaper alternatives are actually really good too, already found some new pieces.', photo: 'w1' },
+  { name: 'Jake R.', body: 'dude i love this app, my girl just complimented my outfit. little does she know i just copied it from pinterest 😭', photo: '1' },
+  { name: 'Maya K.', body: "i didn't think it would find the exact item but it literally did.", photo: 'w2' },
+  { name: 'Marcus P.', body: "it's honestly kind of insane how close the matches are. found my exact jeans from a random ig story.", photo: '2' },
+  { name: 'Dylan W.', body: '10/10 no words needed.', photo: '4' },
+  { name: 'Owen D.', body: "didn't expect much but it actually works really well. props to whoever made this", photo: '5' },
+];
+
+const STEPS = [
+  { n: '1', title: 'Spot it', body: 'See a fit you love on Instagram, TikTok, Pinterest or out on the street. Screenshot it or take a photo.', img: '/site/step-spot.jpg' },
+  { n: '2', title: 'Scan it', body: 'StyleFinder looks at the whole photo and picks out every piece: the jacket, the jeans, the shoes, the bag.', img: '/site/step-scan.jpg' },
+  { n: '3', title: 'Shop it', body: 'Each piece comes back with where to buy it, new and second hand, from the exact one to the cheapest look-alike.', img: '/site/step-shop.jpg' },
+];
+
+const FAQ = [
+  { q: 'How does StyleFinder work?', a: 'Take a photo or upload a screenshot of any outfit. StyleFinder finds every piece in the picture and shows you where to buy each one, across shops and resale sites, at different prices.' },
+  { q: 'Is it free?', a: 'StyleFinder is free to download and free to try. Premium is a subscription; the plans, the free trial and the price in your country are shown in the app and on the App Store before you pay anything.' },
+  { q: 'How do I cancel?', a: 'In the app, open your profile, then Settings → Manage Subscription. Or on your iPhone: Settings → your name → Subscriptions → StyleFinder. You keep Premium until the end of the time you paid for.' },
+  { q: 'I paid but Premium is not on. What now?', a: 'Open Settings → Manage Subscription in the app and tap Restore Purchases, signed in to the same Apple account you paid with. Still stuck? Write to us and we will sort it out.' },
+  { q: 'Does it find the exact item?', a: 'Often, yes. When the exact piece is out there it is shown first, followed by close matches and cheaper alternatives, so you can choose by look and by price.' },
+  { q: 'Which phones does it work on?', a: 'StyleFinder is on iPhone today.' },
+];
+
+export default async function Home() {
+  const store = await storeRating();
+  return (
+    <div className="text-[#1A1A1A] min-h-screen bg-white" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif' }}>
+
+      {/* Navbar: logo left, the page's parts, the download button. */}
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#D9E9FF]/75 border-b border-white/60">
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-6 py-3.5">
           <a href="/" className="flex items-center gap-2.5 text-xl font-black tracking-tight">
             <img src="/appstore/icon.png" alt="" className="w-8 h-8 rounded-[22%]" />
-            StyleFinder.
+            StyleFinder
           </a>
-          <a href={APP_STORE_URL} className="inline-flex items-center gap-1.5 bg-[#1C1C1E] text-white text-xs font-semibold px-4 py-2 rounded-[10px] hover:bg-[#1C1C1E]/90 transition">
+          <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-[#1A1A1A]/70">
+            <a href="#how" className="hover:text-[#1A1A1A] transition">How it works</a>
+            <a href="#save" className="hover:text-[#1A1A1A] transition">Save money</a>
+            <a href="#reviews" className="hover:text-[#1A1A1A] transition">Reviews</a>
+            <a href="#faq" className="hover:text-[#1A1A1A] transition">FAQ</a>
+            <a href="/support" className="hover:text-[#1A1A1A] transition">Support</a>
+          </div>
+          <a href={APP_STORE_URL} className="inline-flex items-center gap-1.5 bg-[#1A1A1A] text-white text-xs font-semibold px-4 py-2.5 rounded-full hover:bg-[#1A1A1A]/90 transition">
             <AppleLogo className="w-3 h-3.5" /> Download
           </a>
         </div>
       </nav>
 
-      {/* Hero: the app is out. The app as it looks in the App Store (icon,
-          name, first three screenshots) and one big button to it. */}
-      <section className="flex flex-col items-center px-6 pt-28 pb-10 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 45%, #EEF5FF 75%, #F7F7F2 100%)' }}>
-        {/* The first thing you see (25 Dec): the app's welcome video in a phone, on a loop, with its glow
-            (welcome-video.tsx), on the app's own light blue. */}
-        <div className="mb-10"><WelcomeVideo href={APP_STORE_URL} /></div>
-
-        <div className="w-full max-w-xl mx-auto text-center">
-
-          <a href={APP_STORE_URL} className="flex items-center gap-4 text-left mx-auto w-fit mb-8">
-            <img src="/appstore/icon.png" alt="StyleFinder app icon" className="w-20 h-20 md:w-24 md:h-24 rounded-[22%] shadow-[0_8px_24px_rgba(0,0,0,0.18)]" />
-            <span>
-              <span className="block text-xl md:text-2xl font-black tracking-tight leading-tight">StyleFinder - Clothing Scanner</span>
-              <span className="block text-sm md:text-base text-[#1C1C1E]/50 mt-1">Find any outfit from a photo</span>
-              <span className="block text-xs font-semibold text-[#1C1C1E]/40 mt-1">Free to try · iPhone</span>
-            </span>
-          </a>
-
-          <a
-            href={APP_STORE_URL}
-            className="flex items-center justify-center gap-4 w-full bg-[#1C1C1E] text-white rounded-[22px] px-8 py-6 hover:bg-[#1C1C1E]/90 active:scale-[0.98] transition"
-            style={{ boxShadow: '0 12px 40px rgba(0,0,0,0.25), 0 0 32px rgba(200,222,255,0.6)' }}
-          >
-            <AppleLogo className="w-9 h-11 shrink-0" />
-            <span className="text-left leading-tight">
-              <span className="block text-sm font-medium text-white/70">Download on the</span>
-              <span className="block text-3xl font-black tracking-tight">App Store</span>
-            </span>
-          </a>
-        </div>
-
-        {/* The first three App Store screenshots, all three side by side on any screen. */}
-        <div className="w-full max-w-xl mx-auto mt-10 grid grid-cols-3 gap-2.5 md:gap-5">
-          {[1, 2, 3].map((n) => (
-            <a key={n} href={APP_STORE_URL}>
-              <img
-                src={`/appstore/shot-${n}.jpg`}
-                alt={`StyleFinder on the App Store, screenshot ${n}`}
-                className="w-full rounded-[14px] md:rounded-[24px] shadow-[0_8px_24px_rgba(0,0,0,0.15)]"
-              />
-            </a>
-          ))}
+      {/* Hero: on a phone the video comes first; on a wide screen the words sit left and the phone right. */}
+      <section className="px-6 pt-24 md:pt-36 pb-16 md:pb-24 overflow-hidden" style={{ background: 'linear-gradient(180deg, #BFDBFA 0%, #D9E9FF 50%, #EEF5FF 100%)' }}>
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-6 items-center">
+          <div className="md:order-2"><WelcomeVideo href={APP_STORE_URL} /></div>
+          <div className="text-center md:text-left md:order-1">
+            {store ? (
+              <div className="inline-flex items-center gap-2 bg-white/70 rounded-full pl-3 pr-4 py-1.5 mb-6 text-sm font-semibold">
+                <Stars /> <span>{store.rating} on the App Store</span>
+              </div>
+            ) : null}
+            <h1 className="tracking-tight">
+              <span className="block text-[2.9rem] md:text-[4.6rem] font-black leading-[1.02]">Meet StyleFinder.</span>
+              <span className="block text-[2rem] md:text-[3.1rem] font-bold leading-[1.1] text-[#1A1A1A]/65 mt-2">Find any outfit with just a photo.</span>
+            </h1>
+            <p className="text-base md:text-lg text-[#1A1A1A]/60 leading-relaxed max-w-md mx-auto md:mx-0 mt-5">
+              Snap a fit or upload a screenshot. StyleFinder finds every piece and shows you where to buy it, at every price.
+            </p>
+            <div className="mt-8"><StoreButton big /></div>
+            <p className="text-xs font-semibold text-[#1A1A1A]/45 mt-4">Free to try · iPhone</p>
+          </div>
         </div>
       </section>
 
-      {/* Meet StyleFinder */}
-      <section className="px-6 py-24">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="tracking-tight mb-5 text-[#1C1C1E]">
-            <span className="block text-[2.5rem] md:text-[4.2rem] font-black leading-[1.08]">Meet StyleFinder.</span>
-            <span className="block text-[2rem] md:text-[3.2rem] font-semibold leading-[1.15] text-[#1C1C1E]/70">Find any clothing</span>
-            <span className="block text-[2rem] md:text-[3.2rem] font-semibold leading-[1.15] text-[#1C1C1E]/70">with just a photo.</span>
-          </h1>
-          <p className="text-[15px] md:text-base text-[#1C1C1E]/50 max-w-md leading-[1.7]">
-            Scan any clothing item with AI and find it across retailers and resale platforms at every price point. Same style, different price — so you always walk away with the best deal.
-          </p>
-        </div>
-      </section>
-
-      {/* Shop From Anywhere */}
-      <section className="px-6 py-24 bg-white">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">Shop From Anywhere You See Style</h2>
-          <p className="text-[#1C1C1E]/45 text-base leading-relaxed mb-8">
-            Instagram screenshots. TikTok fits. Street style photos. Runway looks. Items in the mall you want to find for cheaper. If you can see it, StyleFinder can find it.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {[
-              { name: 'Instagram', color: 'bg-gradient-to-br from-[#833AB4] via-[#E1306C] to-[#F77737]', text: 'text-white' },
-              { name: 'TikTok', color: 'bg-[#000000]', text: 'text-white' },
-              { name: 'Pinterest', color: 'bg-[#E60023]', text: 'text-white' },
-              { name: 'X', color: 'bg-[#000000]', text: 'text-white' },
-              { name: 'Snapchat', color: 'bg-[#FFFC00]', text: 'text-[#1C1C1E]' },
-              { name: 'Facebook', color: 'bg-[#1877F2]', text: 'text-white' },
-              { name: 'Depop', color: 'bg-[#FF2300]', text: 'text-white' },
-              { name: 'Grailed', color: 'bg-[#1C1C1E]', text: 'text-white' },
-              { name: 'eBay', color: 'bg-[#0064D2]', text: 'text-white' },
-              { name: 'Google', color: 'bg-white border border-[#1C1C1E]/10', text: 'text-[#1C1C1E]' },
-              { name: 'Magazines', color: 'bg-[#1C1C1E]/10', text: 'text-[#1C1C1E]' },
-              { name: 'Real Life', color: 'bg-[#1C1C1E]/10', text: 'text-[#1C1C1E]' },
-            ].map((p) => (
-              <span key={p.name} className={`${p.color} ${p.text} text-xs font-bold px-4 py-2 rounded-full`}>
-                {p.name}
-              </span>
+      {/* Reviews: real ones, each with one of the app's own results. */}
+      <section id="reviews" className="px-6 py-20 md:py-24 bg-[#EEF5FF] scroll-mt-16">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">People are finding their fits</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">What they say after their first scans.</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
+            {REVIEWS.map((r) => (
+              <figure key={r.name} className="bg-white rounded-[24px] p-5 flex gap-4 items-start" style={{ boxShadow: '0 10px 30px rgba(30,60,110,0.08)' }}>
+                <img src={`/site/review-${r.photo}.jpg`} alt="" loading="lazy" className="w-20 rounded-[12px] shrink-0" />
+                <div>
+                  <Stars className="w-3.5 h-3.5" />
+                  <blockquote className="text-[15px] leading-snug mt-2">{r.body}</blockquote>
+                  <figcaption className="text-sm font-bold text-[#1A1A1A]/50 mt-2">{r.name}</figcaption>
+                </div>
+              </figure>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Save Money */}
-      <section className="px-6 py-20">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">Save Money</h2>
-          <p className="text-[#1C1C1E]/45 text-base leading-relaxed max-w-lg mx-auto mb-10">
-            You already know what you like. StyleFinder just makes sure you&apos;re not overpaying for it. Every scan searches new retail and resale at the same time — so you always see the best deal available.
-          </p>
-          <img src="/save-money.png" alt="Same style, different price" className="w-56 md:w-64 rounded-[24px] mx-auto" />
-        </div>
-      </section>
-
-      {/* Why StyleFinder */}
-      <section className="px-6 py-24 bg-white">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-center mb-16">Why StyleFinder?</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-[#F7F7F2] rounded-[20px] p-8 flex flex-col">
-              <div className="w-12 h-12 rounded-[14px] bg-[#1C1C1E] flex items-center justify-center mb-5">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <h3 className="text-lg font-black mb-2">Save Time</h3>
-              <p className="text-[#1C1C1E]/45 text-sm leading-relaxed">No more spending hours scrolling through Google or jumping between apps. You see it, you crop it, StyleFinder finds it. Done in seconds.</p>
-            </div>
-            <div className="bg-[#F7F7F2] rounded-[20px] p-8 flex flex-col">
-              <div className="w-12 h-12 rounded-[14px] bg-[#1C1C1E] flex items-center justify-center mb-5">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              </div>
-              <h3 className="text-lg font-black mb-2">Save Money</h3>
-              <p className="text-[#1C1C1E]/45 text-sm leading-relaxed">You&apos;ve been eyeing that jacket for weeks. StyleFinder finds you the same style for a fraction of the price. Same look. Different price. Every single time.</p>
-            </div>
-            <div className="bg-[#F7F7F2] rounded-[20px] p-8 flex flex-col">
-              <div className="w-12 h-12 rounded-[14px] bg-[#1C1C1E] flex items-center justify-center mb-5">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              </div>
-              <h3 className="text-lg font-black mb-2">Upgrade Your Style</h3>
-              <p className="text-[#1C1C1E]/45 text-sm leading-relaxed">You already know what you like. StyleFinder just makes it real. Finally get your hands on the pieces you&apos;ve been drawn to and dress the way you&apos;ve always wanted.</p>
-            </div>
+      {/* What's inside: the app as it looks on the App Store. */}
+      <section className="px-6 py-20 md:py-24 bg-white">
+        <div className="max-w-5xl mx-auto text-center">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight">What&apos;s inside StyleFinder?</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg mt-3 max-w-xl mx-auto">A scanner for any outfit, a feed of fits to shop, and a closet for everything you find.</p>
+          <div className="grid grid-cols-3 gap-3 md:gap-8 mt-12 max-w-3xl mx-auto">
+            {[1, 2, 3].map((n) => (
+              <a key={n} href={APP_STORE_URL}>
+                <img src={`/appstore/shot-${n}.jpg`} alt={`StyleFinder, screenshot ${n}`} loading="lazy" className="w-full rounded-[14px] md:rounded-[26px]" style={{ boxShadow: '0 14px 36px rgba(30,60,110,0.16)' }} />
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Stop Waiting — Dark CTA */}
-      <section className="px-6 py-12">
-        <div className="max-w-3xl mx-auto bg-[#1C1C1E] rounded-[24px] p-10 md:p-14">
-          <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight leading-tight mb-4">
-            Stop Waiting. Start Wearing.
-          </h2>
-          <p className="text-white/40 leading-relaxed mb-8">
-            How many outfits are sitting in your camera roll right now that you never did anything about? StyleFinder is the push you needed. Spot it. Crop it. Shop it.
+      {/* How it works: the onboarding's three steps. */}
+      <section id="how" className="px-6 py-20 md:py-24 scroll-mt-16" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #D9E9FF 100%)' }}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">How it works</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">From &ldquo;where is that from?&rdquo; to your cart in three steps.</p>
+          <div className="grid md:grid-cols-3 gap-10 md:gap-8 mt-14">
+            {STEPS.map((s) => (
+              <div key={s.n} className="flex flex-col items-center text-center">
+                <Phone src={s.img} alt={`${s.title}: StyleFinder`} className="w-[58%] md:w-[68%]" />
+                <div className="mt-7 w-9 h-9 rounded-full bg-[#1A1A1A] text-white text-sm font-black flex items-center justify-center">{s.n}</div>
+                <h3 className="text-2xl font-black tracking-tight mt-3">{s.title}</h3>
+                <p className="text-[#1A1A1A]/55 text-[15px] leading-relaxed mt-2 max-w-xs">{s.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Save money: the onboarding's "Same piece. For less." */}
+      <section id="save" className="px-6 py-20 md:py-28 bg-white scroll-mt-16">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          <div className="text-center md:text-left">
+            <span className="inline-block bg-[#DCFCE7] text-[#15803D] text-xs font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full">Save money</span>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.02] mt-5">Same piece.<br /><span className="text-[#16A34A]">For less.</span></h2>
+            <p className="text-[#1A1A1A]/55 text-base md:text-lg leading-relaxed mt-5 max-w-md mx-auto md:mx-0">
+              Every scan searches new and second hand at the same time. You see the piece you wanted next to the same look for less, so you never overpay for it.
+            </p>
+            <ul className="mt-7 space-y-3 text-[15px] font-semibold inline-block text-left">
+              {['Every price, side by side', 'On sale and second hand included', 'Alerts when something you liked gets cheaper'].map((x) => (
+                <li key={x} className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-[#16A34A] flex items-center justify-center shrink-0">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Phone src="/site/save.jpg" alt="The same striped tee at six different prices in StyleFinder" className="w-[62%] md:w-[58%] mx-auto" />
+        </div>
+      </section>
+
+      {/* Results: fits scanned in the app. */}
+      <section className="px-6 py-20 md:py-24 bg-[#EEF5FF]">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">Any fit. Every piece.</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">Results straight from the app.</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 mt-12">
+            {['01', '02', '03', '04', '05', '06', '07', '08'].map((n) => (
+              <img key={n} src={`/site/wall-${n}.jpg`} alt="An outfit scanned in StyleFinder with the pieces it found" loading="lazy" className="w-full rounded-[18px] md:rounded-[24px]" style={{ boxShadow: '0 10px 28px rgba(30,60,110,0.12)' }} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Anywhere you see style */}
+      <section className="px-6 py-20 md:py-24 bg-white">
+        <div className="max-w-3xl mx-auto text-center">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight">Shop from anywhere you see style</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg leading-relaxed mt-4">
+            A screenshot, a saved post, a photo of someone walking past. If you can see it, StyleFinder can find it.
           </p>
-          <a href={APP_STORE_URL} className="inline-flex items-center justify-center gap-3 bg-white text-[#1C1C1E] font-bold px-7 py-4 rounded-[16px] text-base hover:bg-white/90 transition">
-            <AppleLogo className="w-5 h-6" /> Download on the App Store
-          </a>
+          <div className="flex flex-wrap justify-center gap-2.5 mt-8">
+            {['Instagram', 'TikTok', 'Pinterest', 'Snapchat', 'X', 'Magazines', 'Shop windows', 'Real life'].map((p) => (
+              <span key={p} className="bg-[#EEF5FF] text-[#1A1A1A] text-sm font-bold px-4 py-2 rounded-full">{p}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section id="faq" className="px-6 py-20 md:py-24 bg-[#EEF5FF] scroll-mt-16">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-center">Frequently asked questions</h2>
+          <p className="text-[#1A1A1A]/55 text-base md:text-lg text-center mt-3">The short answers. For anything else, <a href="/support" className="underline font-semibold text-[#1A1A1A]/80">Support</a> is here.</p>
+          <div className="mt-10 space-y-3">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group bg-white rounded-[20px] px-6 py-5">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-lg font-bold [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span className="shrink-0 w-8 h-8 rounded-full bg-[#EEF5FF] flex items-center justify-center text-xl leading-none transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="text-[#1A1A1A]/60 text-[15px] leading-relaxed mt-3">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Rating + download, on the app's blue. */}
+      <section className="px-6 py-20 md:py-28 text-center overflow-hidden" style={{ background: 'linear-gradient(180deg, #EEF5FF 0%, #BFDBFA 100%)' }}>
+        <div className="max-w-3xl mx-auto">
+          {store ? (
+            <div className="mb-12">
+              <Stars className="w-8 h-8 md:w-10 md:h-10" />
+              <p className="text-6xl md:text-8xl font-black tracking-tighter mt-3">{store.rating}<span className="text-3xl md:text-4xl text-[#1A1A1A]/40 font-bold"> / 5</span></p>
+              <p className="text-[#1A1A1A]/55 font-semibold mt-1">on the App Store</p>
+            </div>
+          ) : null}
+          <img src="/appstore/icon.png" alt="" className="w-20 h-20 rounded-[22%] mx-auto" style={{ boxShadow: '0 12px 30px rgba(30,60,110,0.25)' }} />
+          <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.03] mt-6">Stop wondering where it&apos;s from.</h2>
+          <p className="text-[#1A1A1A]/60 text-base md:text-lg mt-4">Your next favourite fit is one photo away.</p>
+          <div className="mt-8"><StoreButton big /></div>
+          <p className="text-xs text-[#1A1A1A]/50 mt-5">
+            Free to try. Cancel anytime. <a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a>
+          </p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="px-6 py-12 border-t border-[#1C1C1E]/5">
+      <footer className="px-6 py-12 bg-white">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row items-start justify-between gap-10 mb-10">
             <div>
-              <div className="text-lg font-black tracking-tight mb-1">StyleFinder.</div>
-              <p className="text-[#1C1C1E]/50 text-xs">Same style, different price.</p>
+              <div className="flex items-center gap-2.5 text-lg font-black tracking-tight mb-1">
+                <img src="/appstore/icon.png" alt="" className="w-7 h-7 rounded-[22%]" /> StyleFinder
+              </div>
+              <p className="text-[#1A1A1A]/50 text-xs">Same style, different price.</p>
             </div>
             <div className="flex gap-14">
               <div>
-                <p className="font-bold text-[10px] uppercase tracking-widest text-[#1C1C1E]/50 mb-3">Legal</p>
-                <div className="flex flex-col gap-2.5 text-sm text-[#1C1C1E]/60">
-                  <a href="/privacy" className="hover:text-[#1C1C1E] transition">Privacy Policy</a>
-                  <a href="/terms" className="hover:text-[#1C1C1E] transition">Terms of Use</a>
+                <p className="font-bold text-[10px] uppercase tracking-widest text-[#1A1A1A]/50 mb-3">Legal</p>
+                <div className="flex flex-col gap-2.5 text-sm text-[#1A1A1A]/60">
+                  <a href="/privacy" className="hover:text-[#1A1A1A] transition">Privacy Policy</a>
+                  <a href="/terms" className="hover:text-[#1A1A1A] transition">Terms of Use</a>
                 </div>
               </div>
               <div>
-                <p className="font-bold text-[10px] uppercase tracking-widest text-[#1C1C1E]/50 mb-3">Company</p>
-                <div className="flex flex-col gap-2.5 text-sm text-[#1C1C1E]/60">
-                  <a href="/support" className="hover:text-[#1C1C1E] transition">Support</a>
-                  <a href="mailto:hello@stylefindr.app" className="hover:text-[#1C1C1E] transition">hello@stylefindr.app</a>
+                <p className="font-bold text-[10px] uppercase tracking-widest text-[#1A1A1A]/50 mb-3">Company</p>
+                <div className="flex flex-col gap-2.5 text-sm text-[#1A1A1A]/60">
+                  <a href="#faq" className="hover:text-[#1A1A1A] transition">FAQ</a>
+                  <a href="/support" className="hover:text-[#1A1A1A] transition">Support</a>
+                  <a href="/creators" className="hover:text-[#1A1A1A] transition">Creators</a>
+                  <a href="mailto:hello@stylefindr.app" className="hover:text-[#1A1A1A] transition">hello@stylefindr.app</a>
                 </div>
               </div>
             </div>
           </div>
-          <div className="border-t border-[#1C1C1E]/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[10px] text-[#1C1C1E]/40">&copy; 2026 StyleFindr. All rights reserved.</p>
-            <div className="flex gap-5 text-sm text-[#1C1C1E]/50">
-              <a href="#" className="hover:text-[#1C1C1E] transition">Instagram</a>
-              <a href="#" className="hover:text-[#1C1C1E] transition">TikTok</a>
+          <div className="border-t border-[#1A1A1A]/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-[10px] text-[#1A1A1A]/40">&copy; 2026 StyleFindr. All rights reserved.</p>
+            <div className="flex gap-5 text-sm text-[#1A1A1A]/50">
+              <a href="https://www.tiktok.com/@stylefinder.app" className="hover:text-[#1A1A1A] transition">TikTok</a>
             </div>
           </div>
         </div>

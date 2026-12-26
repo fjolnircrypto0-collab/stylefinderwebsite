@@ -72,19 +72,15 @@ function Proof({ rating, className = '' }: { rating: string; className?: string 
   );
 }
 
-const RADIUS = 16 / 50; // the app's corner for the badge, as a share of its height
-// Our wordmark, as the app draws it: "StyleFinder" bold, then "app" in white inside a dark badge.
-function Wordmark({ size = 24 }: { size?: number }) {
+// The app as it's listed on the App Store: its icon and its full name, so people know which one to get.
+function AppName({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const icon = size === 'lg' ? 'w-16 h-16' : size === 'md' ? 'w-12 h-12' : 'w-9 h-9';
   return (
-    <span className="inline-flex items-center" aria-label="StyleFinder app">
-      <span style={{ fontSize: size, lineHeight: 1.15, letterSpacing: -size * 0.03, fontWeight: 700, color: '#0A0A0A' }}>StyleFinder</span>
-      <span className="inline-flex items-center justify-center text-white"
-        style={{
-          marginLeft: size * 0.1, height: size * 1.1, padding: `0 ${size * 0.4}px`, borderRadius: size * 1.1 * RADIUS,
-          background: 'linear-gradient(135deg, #7C7C82 0%, #2C2C2F 55%, #000000 100%)', border: `${Math.max(1, size * 0.06)}px solid #FFFFFF`,
-          boxShadow: '0 2px 6px rgba(0,0,0,0.35)', fontSize: size * 0.76, fontWeight: 600, letterSpacing: -size * 0.76 * 0.02,
-        }}>
-        <span style={{ transform: `translateY(${-size * 0.76 * 0.085}px)`, lineHeight: 1 }}>app</span>
+    <span className="inline-flex items-center gap-3 text-left">
+      <img src="/appstore/icon.png" alt="" className={`${icon} rounded-[22%] shrink-0`} style={{ boxShadow: '0 4px 12px rgba(30,60,110,0.2)' }} />
+      <span className="leading-tight">
+        <span className={`block font-black tracking-tight ${size === 'lg' ? 'text-2xl' : size === 'md' ? 'text-lg' : 'text-[17px]'}`}>StyleFinder</span>
+        <span className={`block font-semibold text-[#1A1A1A]/55 ${size === 'lg' ? 'text-base' : size === 'md' ? 'text-sm' : 'text-[11.5px]'}`}>Clothing Scanner</span>
       </span>
     </span>
   );
@@ -150,7 +146,7 @@ export default async function Home() {
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#D9E9FF]/75 border-b border-white/60">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-6 py-3.5">
           <a href="/" aria-label="StyleFinder">
-            <Wordmark size={23} />
+            <AppName size="sm" />
           </a>
           <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-[#1A1A1A]/70">
             <a href="#save" className="hover:text-[#1A1A1A] transition">Save money</a>
@@ -178,7 +174,8 @@ export default async function Home() {
             <p className="text-base md:text-lg text-[#1A1A1A]/60 leading-relaxed max-w-md mx-auto md:mx-0 mt-5">
               Snap a fit. Shop every piece.
             </p>
-            <div className="mt-8"><StoreButton big /></div>
+            <a href={APP_STORE_URL} className="inline-block mt-7"><AppName size="md" /></a>
+            <div className="mt-4"><StoreButton big /></div>
             <p className="text-xs font-semibold text-[#1A1A1A]/45 mt-4">Free to try · iPhone</p>
           </div>
         </div>
@@ -285,7 +282,7 @@ export default async function Home() {
               <p className="text-[#1A1A1A]/55 font-semibold mt-1">on the App Store</p>
             </div>
           ) : null}
-          <img src="/appstore/icon.png" alt="" className="w-20 h-20 rounded-[22%] mx-auto" style={{ boxShadow: '0 12px 30px rgba(30,60,110,0.25)' }} />
+          <a href={APP_STORE_URL} className="inline-block"><AppName size="lg" /></a>
           <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.03] mt-6">Stop wondering where it&apos;s from.</h2>
           <p className="text-[#1A1A1A]/60 text-base md:text-lg mt-4">Your next favourite fit is one photo away.</p>
           <div className="mt-8"><StoreButton big /></div>
@@ -300,7 +297,7 @@ export default async function Home() {
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row items-start justify-between gap-10 mb-10">
             <div>
-              <div className="mb-2"><Wordmark size={20} /></div>
+              <div className="mb-2"><AppName size="sm" /></div>
               <p className="text-[#1A1A1A]/50 text-xs">Same style, different price.</p>
             </div>
             <div className="flex gap-14">
